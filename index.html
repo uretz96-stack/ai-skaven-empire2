@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Варп-Кузня Скрира — Тёмный Синдикат</title>
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-800-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/manrope@latest/latin-700-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/manrope@latest/latin-800-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/cinzel-decorative@latest/latin-700-normal.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/fontsource/fonts/cinzel-decorative@latest/latin-900-normal.css" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a07;
+    --bg-2: #09120d;
+    --panel: rgba(11, 22, 16, 0.88);
+    --panel-solid: #0b1610;
+    --panel-hover: rgba(18, 34, 25, 0.96);
+    --border: rgba(44, 230, 155, 0.14);
+    --border-glow: rgba(44, 230, 155, 0.65);
+    --text: #e8f7ee;
+    --text-muted: #7d9c8b;
+    --accent: #2ce69b;
+    --accent-cyan: #9aff3c;
+    --accent-dark: #0f5132;
+    --warn: #ff554d;
+    --gold: #f0b400;
+    --purple: #b366ff;
+    --radius: 16px;
+    --transition: all 0.22s ease;
+    --shadow: 0 14px 34px -12px rgba(0,0,0,0.85), 0 0 40px -24px rgba(44,230,155,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(44,230,155,0.09), transparent 42%),
+      radial-gradient(circle at 85% 80%, rgba(154,255,60,0.05), transparent 45%);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1b3d2b; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  #game { display: flex; flex-direction: column; height: 100vh; height: 100dvh; position: relative; z-index: 1; }
+
+  #hud {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 24px;
+    background: rgba(5, 10, 7, 0.94); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border); flex-shrink: 0; gap: 12px;
+  }
+  .hud-logo {
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.4px;
+    display: flex; align-items: center; gap: 10px; color: var(--text);
+  }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 9px; background: rgba(44,230,155,0.12);
+    border: 1px solid rgba(44,230,155,0.4); display: grid; place-items: center;
+    box-shadow: 0 0 18px -4px rgba(44,230,155,0.5);
+  }
+  .logo-badge svg { width: 22px; height: 22px; }
+
+  .hud-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .stat {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+    font-weight: 800; font-size: 15px; font-family: 'Manrope', sans-serif;
+  }
+  .stat svg { width: 16px; height: 16px; color: var(--accent); flex-shrink: 0; }
+  .stat.ws { color: var(--accent); border-color: rgba(44,230,155,0.38); box-shadow: 0 0 18px -6px rgba(44,230,155,0.45); }
+  .stat.wps { color: var(--accent-cyan); font-size: 13px; }
+  .stat.influence { color: var(--gold); border-color: rgba(240,180,0,0.4); }
+  .stat.influence svg { color: var(--gold); }
+  .stat.artifacts { color: var(--purple); border-color: rgba(179,102,255,0.4); }
+  .stat.artifacts svg { color: var(--purple); }
+  .stat.storm { color: var(--warn); border-color: rgba(255,85,77,0.4); animation: stormPulse 1s infinite; }
+  @keyframes stormPulse { 50% { box-shadow: 0 0 20px rgba(255,85,77,0.6); } }
+
+  #tabs {
+    display: flex; gap: 6px; padding: 10px 24px; background: rgba(5, 10, 7, 0.78);
+    border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0; scrollbar-width: none;
+  }
+  #tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 9px 16px; background: transparent; border: 1px solid transparent;
+    color: var(--text-muted); border-radius: 10px; font-family: inherit; font-weight: 700;
+    font-size: 13.5px; cursor: pointer; transition: var(--transition); white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab svg { width: 15px; height: 15px; }
+  .tab:hover { color: var(--text); background: rgba(44,230,155,0.07); }
+  .tab.active {
+    background: rgba(44,230,155,0.13); border-color: var(--accent); color: var(--accent);
+  }
+  .badge-dot {
+    background: var(--warn); color: #fff; border-radius: 99px; min-width: 18px; height: 18px;
+    display: grid; place-items: center; font-size: 11px; padding: 0 5px; font-weight: 800;
+  }
+
+  #viewport { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 24px; position: relative; }
+  .panel { display: none; animation: panelIn 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero-grid {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px;
+    max-width: 1220px; margin: 0 auto; align-items: center;
+    background: linear-gradient(135deg, rgba(11,22,16,0.92), rgba(7,14,10,0.96));
+    border: 1px solid var(--border); border-radius: 24px; padding: 32px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  .hero-grid::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 80% 30%, rgba(44,230,155,0.12), transparent 55%);
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
+    border-radius: 99px; background: rgba(44,230,155,0.1); border: 1px solid rgba(44,230,155,0.32);
+    color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: clamp(28px, 3.6vw, 44px);
+    line-height: 1.12; margin-bottom: 14px; color: #fff;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-desc { color: var(--text-muted); font-size: 15px; max-width: 540px; margin-bottom: 24px; }
+  .hero-stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .hero-pill {
+    background: rgba(0,0,0,0.38); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 18px; display: flex; flex-direction: column;
+  }
+  .hero-pill .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); }
+  .hero-pill .v { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 22px; color: var(--accent); }
+
+  .bell-stage { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border-glow); box-shadow: 0 0 40px -12px rgba(44,230,155,0.4); cursor: pointer; transition: transform 0.1s; }
+  .bell-stage:active { transform: scale(0.985); }
+  .bell-scene { width: 100%; aspect-ratio: 16/10; display: block; object-fit: cover; }
+  .bell-hint-overlay {
+    position: absolute; bottom: 12px; left: 12px; right: 12px;
+    background: rgba(5,10,7,0.86); backdrop-filter: blur(8px); border: 1px solid rgba(44,230,155,0.35);
+    border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 700; color: var(--accent);
+  }
+
+  .grid-cards {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px; max-width: 1280px; margin: 0 auto;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: var(--transition); display: flex; flex-direction: column;
+    box-shadow: var(--shadow); position: relative;
+  }
+  .card.affordable { border-color: rgba(44,230,155,0.38); }
+  .card.affordable:hover {
+    border-color: var(--accent); transform: translateY(-3px);
+    box-shadow: 0 16px 36px -10px rgba(0,0,0,0.9), 0 0 28px -8px rgba(44,230,155,0.35);
+  }
+  .card-media {
+    width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden;
+    background: #040806; border-bottom: 1px solid var(--border);
+  }
+  .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+  .card:hover .card-media img { transform: scale(1.05); }
+  .media-tag {
+    position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 7px;
+    background: rgba(5,10,7,0.82); backdrop-filter: blur(6px);
+    border: 1px solid rgba(44,230,155,0.32); font-size: 11px; font-weight: 700; color: var(--accent); z-index: 2;
+  }
+  .media-count {
+    position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: 7px;
+    background: rgba(5,10,7,0.85); border: 1px solid var(--border);
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: var(--text); z-index: 2;
+  }
+
+  .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .card-title {
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16.5px; margin-bottom: 4px; color: #fff;
+  }
+  .card-wps { font-size: 12.5px; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  .card-wps span { color: var(--text-muted); font-weight: 500; }
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; flex: 1; }
+
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .buy-btn {
+    padding: 10px 12px; background: rgba(44,230,155,0.08); border: 1px solid rgba(44,230,155,0.28);
+    color: var(--text); border-radius: 10px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .buy-btn:hover:not(:disabled) { background: var(--accent); color: #03100a; border-color: var(--accent); }
+  .buy-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+  .buy-btn .price { font-family: 'Manrope', sans-serif; font-size: 13.5px; }
+
+  .upgrade-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: var(--transition); cursor: pointer; box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+  }
+  .upgrade-card:hover:not(.disabled) { border-color: var(--accent); transform: translateY(-3px); }
+  .upgrade-card.disabled { opacity: 0.5; cursor: not-allowed; }
+  .upgrade-body { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .upgrade-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px; color: #fff; }
+  .upgrade-desc { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .upgrade-cost { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px; color: var(--gold); white-space: nowrap; }
+
+  .char-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: var(--transition); box-shadow: var(--shadow); display: flex; flex-direction: column;
+  }
+  .char-card.unlocked { border-color: rgba(240,180,0,0.48); }
+  .char-card.locked { opacity: 0.72; }
+  .char-card.locked .card-media img { filter: grayscale(0.8) brightness(0.5); }
+  .char-status {
+    display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+    background: rgba(240,180,0,0.12); color: var(--gold); margin-bottom: 8px; align-self: flex-start;
+  }
+  .char-card.locked .char-status { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+
+  .section-title {
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 22px; color: #fff;
+    margin-bottom: 6px; max-width: 1280px; margin-left: auto; margin-right: auto;
+  }
+  .section-sub {
+    color: var(--text-muted); font-size: 13.5px; margin-bottom: 22px;
+    max-width: 1280px; margin-left: auto; margin-right: auto;
+  }
+
+  .ritual-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px; max-width: 1280px; margin: 0 auto;
+  }
+  .ritual-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); transition: var(--transition);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .ritual-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .ritual-card.active { border-color: var(--warn); box-shadow: 0 0 30px -6px rgba(255,85,77,0.4); }
+  .ritual-icon { font-size: 32px; }
+  .ritual-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; color: #fff; }
+  .ritual-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+  .ritual-cost { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: var(--gold); }
+  .ritual-btn {
+    padding: 10px; background: rgba(255,85,77,0.1); border: 1px solid rgba(255,85,77,0.3);
+    color: var(--warn); border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: var(--transition);
+  }
+  .ritual-btn:hover:not(:disabled) { background: var(--warn); color: #fff; }
+  .ritual-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .race-box {
+    max-width: 900px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border-glow);
+    border-radius: 24px; padding: 30px; box-shadow: var(--shadow);
+  }
+  .race-track { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+  .race-lane {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+    background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .race-lane.winner { border-color: var(--gold); background: rgba(240,180,0,0.08); }
+  .race-runner {
+    width: 40px; height: 40px; border-radius: 50%; background: var(--accent);
+    display: grid; place-items: center; font-size: 20px; transition: transform 0.3s;
+  }
+  .race-name { flex: 1; font-weight: 700; font-size: 14px; }
+  .race-odds { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--gold); font-size: 14px; }
+  .race-progress {
+    flex: 2; height: 8px; background: rgba(0,0,0,0.5); border-radius: 99px; overflow: hidden;
+  }
+  .race-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--gold)); width: 0%; transition: width 0.2s; }
+
+  .achievement-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px; max-width: 1280px; margin: 0 auto;
+  }
+  .achievement {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; align-items: center; gap: 14px; transition: var(--transition);
+  }
+  .achievement.earned { border-color: var(--gold); background: rgba(240,180,0,0.05); }
+  .achievement.locked { opacity: 0.55; }
+  .ach-icon {
+    width: 48px; height: 48px; border-radius: 10px; background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border); display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+  }
+  .achievement.earned .ach-icon { background: rgba(240,180,0,0.15); border-color: var(--gold); }
+  .ach-info { flex: 1; min-width: 0; }
+  .ach-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: #fff; }
+  .ach-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .ach-reward { font-size: 11px; color: var(--gold); font-weight: 700; margin-top: 4px; }
+
+  .quest-list { display: flex; flex-direction: column; gap: 12px; max-width: 900px; margin: 0 auto; }
+  .quest {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px; display: flex; align-items: center; gap: 16px;
+  }
+  .quest.done { border-color: var(--accent); background: rgba(44,230,155,0.05); }
+  .quest-icon { font-size: 28px; }
+  .quest-info { flex: 1; }
+  .quest-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 15px; color: #fff; }
+  .quest-desc { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+  .quest-progress-bar {
+    width: 100%; height: 6px; background: rgba(0,0,0,0.5); border-radius: 99px; overflow: hidden; margin-top: 8px;
+  }
+  .quest-progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+  .quest-reward { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--gold); font-size: 14px; white-space: nowrap; }
+  .quest-claim {
+    padding: 8px 14px; background: var(--accent); color: #03100a; border: none; border-radius: 8px;
+    font-family: inherit; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .quest-claim:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .advisor-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px; max-width: 1280px; margin: 0 auto;
+  }
+  .advisor-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: var(--transition); box-shadow: var(--shadow);
+  }
+  .advisor-card.hired { border-color: var(--gold); }
+  .advisor-body { padding: 16px; }
+  .advisor-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; color: #fff; }
+  .advisor-role { font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+  .advisor-desc { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .advisor-effect { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+
+  .council-box {
+    max-width: 680px; margin: 0 auto; background: var(--panel); border: 1px solid var(--border-glow);
+    border-radius: 24px; padding: 34px 28px; text-align: center; box-shadow: var(--shadow);
+  }
+  .council-box h2 { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 24px; margin-bottom: 14px; }
+  .rank-display {
+    font-family: 'Cinzel Decorative', serif; font-size: clamp(26px, 5vw, 38px); font-weight: 900;
+    color: var(--accent); margin: 14px 0; text-shadow: 0 0 24px rgba(44,230,155,0.4);
+  }
+  .rank-progress { width: 100%; height: 10px; background: rgba(0,0,0,0.55); border-radius: 99px; overflow: hidden; margin: 14px 0 20px; border: 1px solid var(--border); }
+  .rank-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-dark), var(--accent), var(--gold)); width: 0%; transition: width 0.35s; }
+  .council-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .c-stat { background: rgba(0,0,0,0.38); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .c-stat .label { font-size: 12px; color: var(--text-muted); }
+  .c-stat .value { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 22px; color: var(--accent); margin-top: 4px; }
+  .c-stat.gold .value { color: var(--gold); }
+  .big-btn {
+    width: 100%; padding: 15px; background: var(--accent); color: #03100a; border: none; border-radius: 12px;
+    font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer; transition: var(--transition);
+    box-shadow: 0 0 25px -6px rgba(44,230,155,0.6);
+  }
+  .big-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+  .big-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .big-btn.danger { background: transparent; border: 1px solid rgba(255,85,77,0.5); color: var(--warn); box-shadow: none; font-size: 13px; margin-top: 18px; padding: 11px; }
+  .rank-list { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; text-align: left; }
+  .rank-item { display: flex; justify-content: space-between; padding: 9px 14px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 9px; font-size: 13px; }
+  .rank-item.current { border-color: var(--accent); color: var(--accent); font-weight: 700; background: rgba(44,230,155,0.08); }
+  .rank-item.done { opacity: 0.45; }
+
+  .floater {
+    position: fixed; pointer-events: none; color: var(--accent); font-family: 'Manrope', sans-serif;
+    font-weight: 800; font-size: 22px; text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    z-index: 9999; animation: floatUp 0.95s ease-out forwards; white-space: nowrap;
+  }
+  .floater.crit { color: var(--gold); font-size: 32px; }
+  .floater.artifact { color: var(--purple); font-size: 26px; }
+  @keyframes floatUp { 0% { transform: translate(-50%,-50%) scale(0.7); opacity: 1; } 100% { transform: translate(-50%,-160%) scale(1.05); opacity: 0; } }
+  
+  .particle {
+    position: fixed; width: 6px; height: 6px; background: var(--accent); border-radius: 50%;
+    pointer-events: none; box-shadow: 0 0 10px var(--accent); z-index: 9998;
+    animation: particleFly 0.7s ease-out forwards;
+  }
+  @keyframes particleFly { 0% { transform: translate(-50%,-50%) translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(-50%,-50%) translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+
+  #toast-container { position: fixed; top: 76px; right: 20px; z-index: 5000; display: flex; flex-direction: column; gap: 10px; pointer-events: none; max-width: 340px; }
+  .toast {
+    background: var(--panel-solid); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 12px 16px; box-shadow: 0 12px 30px -6px rgba(0,0,0,0.85);
+    animation: toastIn 0.3s ease, toastOut 0.35s ease 3s forwards;
+  }
+  .toast-title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 14px; color: var(--accent); }
+  .toast-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .toast.gold { border-color: var(--gold); }
+  .toast.gold .toast-title { color: var(--gold); }
+  .toast.purple { border-color: var(--purple); }
+  .toast.purple .toast-title { color: var(--purple); }
+  .toast.warn { border-color: var(--warn); }
+  .toast.warn .toast-title { color: var(--warn); }
+  @keyframes toastIn { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes toastOut { to { transform: translateX(110%); opacity: 0; } }
+
+  .golden-stone {
+    position: fixed; width: 70px; height: 70px; cursor: pointer; z-index: 4000;
+    animation: goldenFloat 3s ease-in-out infinite, goldenFade 8s ease forwards;
+    filter: drop-shadow(0 0 20px rgba(240,180,0,0.8));
+  }
+  @keyframes goldenFloat { 0%, 100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-15px) rotate(5deg); } }
+  @keyframes goldenFade { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+  .storm-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 3000;
+    background: radial-gradient(circle at 50% 50%, rgba(255,85,77,0.15), transparent 60%);
+    animation: stormFlicker 0.3s infinite alternate;
+  }
+  @keyframes stormFlicker { from { opacity: 0.5; } to { opacity: 0.9; } }
+
+  .mutation-banner {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 4500;
+    background: var(--panel-solid); border: 2px solid var(--purple); border-radius: 14px;
+    padding: 12px 22px; box-shadow: 0 0 30px rgba(179,102,255,0.5);
+    animation: mutIn 0.4s ease, mutOut 0.4s ease 5.5s forwards;
+    display: flex; align-items: center; gap: 12px;
+  }
+  @keyframes mutIn { from { transform: translate(-50%, -100px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+  @keyframes mutOut { to { transform: translate(-50%, -100px); opacity: 0; } }
+  .mutation-banner .mut-icon { font-size: 28px; }
+  .mutation-banner .mut-text { font-family: 'Manrope', sans-serif; font-weight: 800; color: var(--purple); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; padding: 20px; }
+    #hud { padding: 10px 14px; }
+    .stat.wps, .stat.artifacts { display: none; }
+    #viewport { padding: 14px; }
+    .grid-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <header id="hud">
+    <div class="hud-logo">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2ce69b" stroke-width="2">
+          <polygon points="12,2 22,21 2,21" fill="rgba(44,230,155,0.16)"/>
+          <circle cx="12" cy="14" r="3" fill="#2ce69b"/>
+        </svg>
+      </div>
+      <span>Варп-Кузня Скрира</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat ws" id="stat-ws" title="Варпкамень">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+        <span id="ws-val">0</span>
+      </div>
+      <div class="stat wps" id="stat-wps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M5 9l7-7 7 7M5 15l7 7 7-7"/></svg>
+        <span id="wps-val">0</span>/с
+      </div>
+      <div class="stat artifacts" id="stat-artifacts" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg>
+        <span id="art-val">0</span>
+      </div>
+      <div class="stat storm" id="stat-storm" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+        <span id="storm-val">ШТОРМ</span>
+      </div>
+      <div class="stat influence" id="stat-influence" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="inf-val">0</span>
+      </div>
+    </div>
+  </header>
+
+  <nav id="tabs">
+    <button class="tab active" data-tab="bell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Реактор
+    </button>
+    <button class="tab" data-tab="buildings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+      Постройки <span class="badge-dot" id="badge-buildings" style="display:none"></span>
+    </button>
+    <button class="tab" data-tab="upgrades">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Технологии <span class="badge-dot" id="badge-upgrades" style="display:none"></span>
+    </button>
+    <button class="tab" data-tab="clan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Герои <span class="badge-dot" id="badge-clan" style="display:none"></span>
+    </button>
+    <button class="tab" data-tab="rituals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6M12 22v-6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M22 12h-6M4.93 19.07l4.24-4.24M14.83 9.17l4.24-4.24"/></svg>
+      Ритуалы
+    </button>
+    <button class="tab" data-tab="races">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6-6 6 6M6 15l6 6 6-6"/></svg>
+      Бега
+    </button>
+    <button class="tab" data-tab="advisors">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+      Советники
+    </button>
+    <button class="tab" data-tab="quests">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Задания
+    </button>
+    <button class="tab" data-tab="achievements">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 13l2 8-5.5-3-5.5 3 2-8"/></svg>
+      Трофеи
+    </button>
+    <button class="tab" data-tab="council">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+      Совет 13
+    </button>
+  </nav>
+
+  <main id="viewport">
+    <section class="panel active" id="panel-bell">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-kicker">Сектор Клан Скрир · Реактор Варпкамня</div>
+          <h1 class="hero-title">Куй <span>Варпкамень</span> под контролем Совета Тринадцати</h1>
+          <p class="hero-desc">Активируй главный Варп-реактор, расширяй подземные цеха и пробуждай легендарных крысолюдей. Каждое нажатие усиливает выработку энергии для Великого Плана. И да-да, крысы одобряют.</p>
+          <div class="hero-stats-row">
+            <div class="hero-pill"><span class="k">Сила импульса</span><span class="v" id="click-power">1</span></div>
+            <div class="hero-pill"><span class="k">Шанс крита</span><span class="v" id="crit-chance">0%</span></div>
+            <div class="hero-pill"><span class="k">Пассивный поток</span><span class="v" id="hero-wps">0/с</span></div>
+            <div class="hero-pill"><span class="k">Всего кликов</span><span class="v" id="total-clicks">0</span></div>
+          </div>
+        </div>
+        <div class="bell-stage" id="bell">
+          <img id="bell-scene-slot" class="bell-scene" alt="Реактор">
+          <div class="bell-hint-overlay">
+            <span>Нажми на реактор, смертный!</span>
+            <span>+<span id="bell-bonus">1</span> ед.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-buildings">
+      <div class="section-title">🏭 Подземные Цеха</div>
+      <div class="section-sub">«Каждая постройка — ещё одна крыса в Великом Плане. Даже если она сбежит — её заменят тремя другими. Да-да!»</div>
+      <div class="grid-cards" id="buildings-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-upgrades">
+      <div class="section-title">⚙️ Технологии Клана Скрир</div>
+      <div class="section-sub">«Украдено, переделано, взорвалось три раза — значит, работает идеально!»</div>
+      <div class="grid-cards" id="upgrades-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-clan">
+      <div class="section-title">🐀 Легендарные Герои</div>
+      <div class="section-sub">«Эти личности пахнут хуже остальных — а значит, они действительно важны.»</div>
+      <div class="grid-cards" id="characters-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-rituals">
+      <div class="section-title">🔮 Тёмные Ритуалы</div>
+      <div class="section-sub">«Жертвуешь варпкамень — получаешь временную мощь. Иногда — ещё и рога. Беспроигрышная лотерея!»</div>
+      <div class="ritual-grid" id="rituals-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-races">
+      <div class="section-title">🏇 Крысиные Бега</div>
+      <div class="section-sub">«Поставь варпкамень на самую тощую крысу — она обычно и выигрывает. Или взрывается. Исход один.»</div>
+      <div class="race-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <div style="font-family:'Manrope';font-weight:800;font-size:18px;color:#fff">Забег #<span id="race-number">1</span></div>
+            <div style="font-size:12px;color:var(--text-muted)">Выбери крысу и поставь варпкамень</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="number" id="race-bet" min="10" value="100" style="padding:8px 12px;background:var(--panel);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Manrope';font-weight:800;width:110px">
+            <button class="big-btn" id="race-start" style="width:auto;padding:10px 20px;font-size:13px">Начать забег</button>
+          </div>
+        </div>
+        <div class="race-track" id="race-track"></div>
+        <div id="race-result" style="text-align:center;padding:14px;font-family:'Manrope';font-weight:800;font-size:16px;color:var(--gold);min-height:50px"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-advisors">
+      <div class="section-title">🎩 Советники Клана</div>
+      <div class="section-sub">«Нанимай крыс с амбициями. Они будут работать на тебя... пока не решат иначе.»</div>
+      <div class="advisor-grid" id="advisors-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-quests">
+      <div class="section-title">📜 Ежедневные Задания</div>
+      <div class="section-sub">«Совет Тринадцати требует отчётов. Выполняй задания — получай награды. Не выполняй — получишь кинжал в спину.»</div>
+      <div class="quest-list" id="quest-list"></div>
+    </section>
+
+    <section class="panel" id="panel-achievements">
+      <div class="section-title">🏆 Трофеи и Достижения</div>
+      <div class="section-sub">«Всего 20 подвигов. Некоторые из них — просто не сдохнуть. Уже достижение, да-да.»</div>
+      <div class="achievement-grid" id="achievement-grid"></div>
+    </section>
+
+    <section class="panel" id="panel-council">
+      <div class="council-box">
+        <h2>Совет Тринадцати · Перерождение</h2>
+        <div class="rank-display" id="rank-display">Раб-раб</div>
+        <div class="rank-progress"><div class="rank-progress-fill" id="rank-progress-fill"></div></div>
+        <div class="council-stats">
+          <div class="c-stat"><div class="label">Влияние в Совете</div><div class="value" id="total-influence">0</div></div>
+          <div class="c-stat gold"><div class="label">Добыто за забег</div><div class="value" id="run-ws">0</div></div>
+        </div>
+        <div class="c-stat gold" style="margin-bottom:14px">
+          <div class="label">Награда за перерождение</div>
+          <div class="value" id="prestige-gain">+0</div>
+        </div>
+        <button class="big-btn" id="prestige-btn">Восстать в Совете</button>
+        <button class="big-btn danger" id="reset-btn">Сбросить весь прогресс</button>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+/* ============================================================
+   ГЕНЕРАТОР РЕАЛЬНЫХ ИЗОБРАЖЕНИЙ (Pollinations AI)
+   ============================================================ */
+function getImageUrl(type, seed, opts = {}) {
+  let prompt = "dark fantasy skaven ratman";
+  if (type === 'skaven_portrait') {
+    if (opts.bionic) prompt = "skaven engineer with bionic eye, steampunk implants, glowing green";
+    else if (opts.hood) prompt = "skaven grey seer wizard, dark hood, glowing green eyes, mystical";
+    else prompt = "skaven warrior ratman, armor, glowing green eyes, fierce";
+  } else if (type === 'rat_ogre') {
+    prompt = "giant rat ogre monster, bionic implants, massive muscles, glowing green, terrifying";
+  } else if (type === 'machine') {
+    if (opts.variant === 'cannon') prompt = "warp cannon, steampunk, glowing green energy, intricate details";
+    else if (opts.variant === 'wheel') prompt = "doomwheel, giant spinning blade, steampunk, glowing green";
+    else if (opts.variant === 'bell') prompt = "giant bronze warp bell, glowing green runes, ominous";
+    else if (opts.variant === 'sphere') prompt = "floating warpstone sphere, glowing green energy, magical";
+    else prompt = "warp machine generator, steampunk, glowing green core";
+  } else if (type === 'tunnel') {
+    prompt = "dark underground rat tunnels, glowing green crystals, ominous atmosphere";
+  } else if (type === 'ritual') {
+    prompt = "skaven dark ritual, glowing green magic circle, runes, mystical";
+  } else if (type === 'advisor') {
+    if (opts.hat === 'top') prompt = "ratman advisor wearing elegant top hat, holding scroll, cunning";
+    else if (opts.hat === 'hood') prompt = "skaven advisor, dark hood, glowing green eyes, mysterious";
+    else prompt = "rat king wearing golden crown, glowing green eyes, majestic";
+  }
+  
+  const suffix = ", dark fantasy, warhammer skaven style, cinematic lighting, highly detailed, masterpiece, 8k, unreal engine 5 render";
+  const encoded = encodeURIComponent(prompt + suffix);
+  return `https://image.pollinations.ai/prompt/${encoded}?width=400&height=225&nologo=true&seed=${seed}`;
+}
+
+/* ============================================================
+   ДАННЫЕ ИГРЫ
+   ============================================================ */
+const BUILDINGS = [
+  { id:'slave',     name:'Крыса-Раб',        tag:'Туннели',   baseCost:10,        baseWps:0.1,   desc:'Сгорбленные рабы тащат сырой варпкамень. Профсоюз? Мы его съели. Да-да!', scene:['skaven_portrait', 11, {hood:true}] },
+  { id:'generator', name:'Варп-Генератор',   tag:'Реактор',   baseCost:80,        baseWps:1,     desc:'Гудит в темноте. Иногда взрывается. Но варп даёт щедро!', scene:['machine', 12, {variant:'cannon'}] },
+  { id:'warren',    name:'Нора Кланратов',   tag:'Катакомбы', baseCost:900,       baseWps:8,     desc:'Сотни красных глаз в глубине арок. Они голодны. Всегда.', scene:['tunnel', 13, {}] },
+  { id:'cannon',    name:'Варп-Пушка',       tag:'Артиллерия',baseCost:10000,     baseWps:47,    desc:'Орудие Икита. Стреляет сгустками энергии. Иногда — в своих.', scene:['machine', 14, {variant:'cannon'}] },
+  { id:'wheel',     name:'Колесо Рока',      tag:'Осадное',   baseCost:110000,    baseWps:260,   desc:'Режущий круг, управляемый безумцем. Он кричит "ДА-ДА!" и катится.', scene:['machine', 15, {variant:'wheel'}] },
+  { id:'bell',      name:'Вопящий Колокол',  tag:'Реликвия',  baseCost:1200000,   baseWps:1400,  desc:'Его звон рушит стены городов. И нервы соседей.', scene:['machine', 16, {variant:'bell'}] },
+  { id:'sphere',    name:'Сфера Рока',       tag:'Судный День', baseCost:17000000, baseWps:7800, desc:'Гигантский сгусток варпа. Испарит сектор. Или два. Или три.', scene:['machine', 17, {variant:'sphere'}] },
+  { id:'seat',      name:'Место в Совете',   tag:'Власть',    baseCost:250000000, baseWps:44000, desc:'Тринадцатое кресло. Пока пустует. Но мы уже готовим подушку.', scene:['rat_ogre', 18, {}] },
+];
+
+const UPGRADES = [
+  { id:'claw1',   name:'Острые Когти',       cost:200,     effect:'click',  value:2,    desc:'Сила импульса ×2. Когти теперь режут даже бетон.', scene:['skaven_portrait', 21, {}] },
+  { id:'claw2',   name:'Кровавый Инстинкт',  cost:2500,    effect:'click',  value:2,    desc:'Сила импульса ×2. Запах крови усиливает ярость.', scene:['skaven_portrait', 22, {hood:true}] },
+  { id:'claw3',   name:'Варп-Инъекция',      cost:30000,   effect:'click',  value:3,    desc:'Сила импульса ×3. Игла в спину — и крыса летит в бой.', scene:['rat_ogre', 23, {}] },
+  { id:'claw4',   name:'Дар Рогатой Крысы',  cost:400000,  effect:'click',  value:5,    desc:'Сила импульса ×5. Сама Тень благословляет когти.', scene:['rat_ogre', 24, {}] },
+  { id:'crit1',   name:'Точный Удар',        cost:1500,    effect:'crit',   value:0.05, desc:'Шанс крита +5%. Крит = ×5 урона!', scene:['skaven_portrait', 25, {}] },
+  { id:'crit2',   name:'Смертельная Точность',cost:25000,  effect:'crit',   value:0.10, desc:'Шанс крита +10%. Каждый удар — в сердце.', scene:['skaven_portrait', 26, {hood:true}] },
+  { id:'polish',  name:'Полировка Варпа',    cost:1200,    effect:'global', value:1.25, desc:'Все постройки +25%. Смазано слюной инженера.', scene:['machine', 27, {variant:'cannon'}] },
+  { id:'ritual',  name:'Тёмный Ритуал',      cost:18000,   effect:'global', value:1.5,  desc:'Все постройки +50%. Кровь не обязательна, но желательна.', scene:['tunnel', 28, {}] },
+  { id:'essence', name:'Варп-Эссенция',      cost:250000,  effect:'global', value:2,    desc:'Все постройки ×2. Чистая концентрация безумия.', scene:['machine', 29, {variant:'sphere'}] },
+  { id:'wrath',   name:'Гнев Тринадцати',    cost:3500000, effect:'global', value:3,    desc:'Все постройки ×3. Совет одобряет. Один из них.', scene:['skaven_portrait', 30, {bionic:true}] },
+];
+
+const CHARACTERS = [
+  { id:'thanquol',   name:'Серый Провидец Танкуоль', unlock:'lifetimeClicks', threshold:100,       effect:'click',  value:2,    desc:'Сила импульса ×2', flavor:'Величайший колдун. Да-да! (Все остальные — ничтожества.)', scene:['skaven_portrait', 31, {hood:true}] },
+  { id:'ikit',       name:'Икит Клешня',             unlock:'lifetimeWS',     threshold:100000,    effect:'global', value:1.5,  desc:'+50% ко всем постройкам', flavor:'Инженер-чернокнижник с бионическим глазом. Видит всё. Даже твои ошибки.', scene:['skaven_portrait', 32, {bionic:true}] },
+  { id:'boneripper', name:'Костедробитель',          unlock:'lifetimeWS',     threshold:1000000,   effect:'click',  value:3,    desc:'Сила импульса ×3', flavor:'Крыса-огр с вживлёнными клинками. Хрупкость? Не слышал.', scene:['rat_ogre', 33, {}] },
+  { id:'council',    name:'Совет Тринадцати',        unlock:'prestiges',      threshold:1,         effect:'global', value:1.25, desc:'+25% ко всему', flavor:'Двенадцать Лордов и одно пустое кресло. Угадай, чьё.', scene:['skaven_portrait', 34, {hood:true}] },
+  { id:'horned',     name:'Рогатая Крыса',           unlock:'prestiges',      threshold:5,         effect:'global', value:2,    desc:'×2 ко всему', flavor:'Тень за спиной. Буквально. Она всегда сзади. Не оборачивайся.', scene:['rat_ogre', 35, {}] },
+];
+
+const RITUALS = [
+  { id:'frenzy',    name:'Ярость Берсерка',   icon:'⚔️', cost:500,      duration:30,  effect:'clickMult', value:10, desc:'Сила клика ×10 на 30 секунд. Крысы воют в туннелях!' },
+  { id:'flood',     name:'Варп-Поток',        icon:'🌊', cost:2000,     duration:60,  effect:'wpsMult',   value:5,  desc:'Пассивный доход ×5 на минуту. Реки зелени!' },
+  { id:'luck',      name:'Печать Удачи',      icon:'🍀', cost:5000,     duration:120, effect:'critBoost', value:0.5,desc:'Крит +50% на 2 минуты. Удача любит смелых крыс.' },
+  { id:'sacrifice', name:'Кровавая Жертва',   icon:'🩸', cost:10000,    duration:0,   effect:'instant',   value:0,  desc:'Потерять 20% варпа, но получить ×100 к силе клика на 10 сек.' },
+  { id:'whisper',   name:'Шёпот Тени',        icon:'👁️', cost:50000,    duration:180, effect:'globalMult',value:3,  desc:'Всё ×3 на 3 минуты. Рогатая Крыса шепчет тебе секреты.' },
+  { id:'chaos',     name:'Варп-Хаос',         icon:'💥', cost:100000,   duration:0,   effect:'chaos',     value:0,  desc:'Случайный эффект: от ×100 дохода до -50% варпа. Лотерея!' },
+];
+
+const ADVISORS = [
+  { id:'engineer', name:'Инженер-Крыс',       role:'Мастер Машин',     cost:5000,     effect:'wps',   value:0.1,  desc:'Увеличивает доход построек на 10% за каждого.', hat:'top',  flavor:'Чинит всё. Кроме своего хвоста.' },
+  { id:'warlock',  name:'Серый Колдун',       role:'Мастер Ритуалов',  cost:25000,    effect:'crit',  value:0.02, desc:'+2% шанса крита за каждого.', hat:'hood', flavor:'Знает 999 проклятий. И все — на тебя.' },
+  { id:'runner',   name:'Бегун-Скиталец',     role:'Мастер Событий',   cost:10000,    effect:'event', value:0.15, desc:'+15% шанс редких событий за каждого.', hat:'crown', flavor:'Бегает быстрее собственной тени.' },
+  { id:'assassin', name:'Убийца-Тень',        role:'Мастер Когтей',    cost:75000,    effect:'click', value:0.25, desc:'+25% к силе клика за каждого.', hat:'top',  flavor:'Ты его не видишь. Но он видит тебя.' },
+  { id:'prophet',  name:'Провидец',           role:'Мастер Судьбы',    cost:250000,   effect:'gold',  value:0.1,  desc:'+10% шанс золотого варпкамня за каждого.', hat:'hood', flavor:'Видит будущее. Но не своё.' },
+  { id:'lord',     name:'Лорд Гниения',       role:'Мастер Влияния',   cost:1000000,  effect:'inf',   value:0.5,  desc:'+0.5 влияния за перерождение за каждого.', hat:'crown', flavor:'Гниёт красиво. Профессионал.' },
+];
+
+const ACHIEVEMENTS = [
+  { id:'click10',     icon:'👆', name:'Первые шаги',         desc:'Сделай 10 кликов',            check: s => s.lifetimeClicks >= 10,       reward: 50 },
+  { id:'click100',    icon:'🖱️', name:'Крысиный палец',      desc:'Сделай 100 кликов',           check: s => s.lifetimeClicks >= 100,      reward: 500 },
+  { id:'click1000',   icon:'💪', name:'Стальная лапа',       desc:'Сделай 1000 кликов',          check: s => s.lifetimeClicks >= 1000,     reward: 5000 },
+  { id:'click10000',  icon:'🦾', name:'Бионический удар',    desc:'Сделай 10 000 кликов',        check: s => s.lifetimeClicks >= 10000,    reward: 50000 },
+  { id:'ws1k',        icon:'💎', name:'Первая тысяча',       desc:'Накопи 1 000 варпа',          check: s => s.lifetimeWS >= 1000,         reward: 200 },
+  { id:'ws100k',      icon:'💰', name:'Крысиное богатство',  desc:'Накопи 100 000 варпа',        check: s => s.lifetimeWS >= 100000,       reward: 20000 },
+  { id:'ws1m',        icon:'👑', name:'Миллионер Скрира',    desc:'Накопи 1 000 000 варпа',      check: s => s.lifetimeWS >= 1000000,      reward: 200000 },
+  { id:'build10',     icon:'🏗️', name:'Застройщик',          desc:'Купи 10 построек',            check: s => totalBuildings(s) >= 10,      reward: 1000 },
+  { id:'build100',    icon:'🏭', name:'Промышленник',        desc:'Купи 100 построек',           check: s => totalBuildings(s) >= 100,     reward: 50000 },
+  { id:'prestige1',   icon:'⭐', name:'Первое восстание',    desc:'Сделай 1 перерождение',       check: s => s.prestiges >= 1,             reward: 1000 },
+  { id:'prestige5',   icon:'🌟', name:'Ветеран Совета',      desc:'Сделай 5 перерождений',       check: s => s.prestiges >= 5,             reward: 50000 },
+  { id:'prestige10',  icon:'✨', name:'Легенда Скрира',      desc:'Сделай 10 перерождений',      check: s => s.prestiges >= 10,            reward: 500000 },
+  { id:'crit10',      icon:'🎯', name:'Снайпер',             desc:'Сделай 10 критов',            check: s => (s.totalCrits || 0) >= 10,    reward: 2000 },
+  { id:'crit100',     icon:'💥', name:'Мастер точности',     desc:'Сделай 100 критов',           check: s => (s.totalCrits || 0) >= 100,   reward: 20000 },
+  { id:'artifact5',   icon:'🔮', name:'Коллекционер',        desc:'Найди 5 артефактов',          check: s => s.artifacts >= 5,             reward: 5000 },
+  { id:'artifact25',  icon:'🏺', name:'Хранитель реликвий',  desc:'Найди 25 артефактов',         check: s => s.artifacts >= 25,            reward: 100000 },
+  { id:'race1',       icon:'🏇', name:'Игрок',               desc:'Сыграй в крысиные бега',      check: s => (s.racesPlayed || 0) >= 1,    reward: 500 },
+  { id:'race10',      icon:'🎲', name:'Азартный крыс',       desc:'Сыграй 10 забегов',           check: s => (s.racesPlayed || 0) >= 10,   reward: 10000 },
+  { id:'advisor1',    icon:'🎩', name:'Наниматель',          desc:'Найми первого советника',     check: s => totalAdvisors(s) >= 1,        reward: 1000 },
+  { id:'storm',       icon:'⚡', name:'Переживший бурю',     desc:'Попой в варп-шторм',          check: s => (s.stormsSurvived || 0) >= 1, reward: 5000 },
+];
+
+function totalBuildings(s) { return BUILDINGS.reduce((a,b) => a + (s.buildings[b.id] || 0), 0); }
+function totalAdvisors(s) { return ADVISORS.reduce((a,b) => a + (s.advisors ? (s.advisors[b.id] || 0) : 0), 0); }
+
+const QUESTS = [
+  { id:'q1', icon:'👆', name:'Кликомания',       desc:'Сделай 50 кликов',           target:50,   track:'sessionClicks', reward:1000 },
+  { id:'q2', icon:'🏗️', name:'Застройщик дня',   desc:'Купи 5 построек',            target:5,    track:'sessionBuildings', reward:2500 },
+  { id:'q3', icon:'💎', name:'Варп-магнат',      desc:'Накопи 10 000 варпа',        target:10000,track:'sessionWS', reward:5000 },
+  { id:'q4', icon:'🎯', name:'Критический удар', desc:'Сделай 3 критических удара', target:3,    track:'sessionCrits', reward:3000 },
+  { id:'q5', icon:'🔮', name:'Охотник за реликвиями', desc:'Найди 2 артефакта',    target:2,    track:'sessionArtifacts', reward:4000 },
+];
+
+const RANKS = [
+  { min:0, name:'Раб-раб' }, { min:2, name:'Кланрат' }, { min:5, name:'Штурмовик' },
+  { min:10, name:'Коготь' }, { min:20, name:'Вождь' }, { min:35, name:'Военачальник' },
+  { min:55, name:'Мастер-Мутатор' }, { min:80, name:'Инженер-Чернокнижник' },
+  { min:110, name:'Серый Провидец' }, { min:150, name:'Лорд Гниения' }, { min:200, name:'Тринадцатое Место' },
+];
+
+const SKAVEN_QUOTES = [
+  'Да-да! Ещё варпа!', 'Смерть людям!', 'Мы сильнее! Мы хитрее!', 'Варпкамень — наша сила!',
+  'Совет наблюдает...', 'Рогатая Крыса видит всё!', 'Икит одобряет!', 'Танкуоль шепчет...',
+  'Больше крыс — больше власти!', 'Туннели зовут!',
+];
+
+const SAVE_KEY = 'skaven_cinematic_idle_v3';
+let state = {
+  ws: 0, runWS: 0, lifetimeWS: 0, clicks: 0, lifetimeClicks: 0,
+  buildings: {}, upgrades: {}, characters: {}, advisors: {},
+  influence: 0, prestiges: 0, artifacts: 0,
+  totalCrits: 0, racesPlayed: 0, stormsSurvived: 0,
+  sessionClicks: 0, sessionBuildings: 0, sessionWS: 0, sessionCrits: 0, sessionArtifacts: 0,
+  achievements: {}, questsClaimed: {},
+  lastSave: Date.now()
+};
+BUILDINGS.forEach(b => state.buildings[b.id] = 0);
+UPGRADES.forEach(u => state.upgrades[u.id] = false);
+CHARACTERS.forEach(c => state.characters[c.id] = false);
+ADVISORS.forEach(a => state.advisors[a.id] = 0);
+ACHIEVEMENTS.forEach(a => state.achievements[a.id] = false);
+
+let activeEffects = { clickMult: 1, wpsMult: 1, critBoost: 0, globalMult: 1, stormMult: 1, stormEnd: 0 };
+
+/* ============================================================
+   МЕХАНИКА
+   ============================================================ */
+function fmt(n) {
+  if (n < 1000) return n.toFixed(n < 10 && n % 1 !== 0 ? 1 : 0);
+  if (n < 1e6) return (n/1e3).toFixed(2) + 'K';
+  if (n < 1e9) return (n/1e6).toFixed(2) + 'M';
+  if (n < 1e12) return (n/1e9).toFixed(2) + 'B';
+  return (n/1e12).toFixed(2) + 'T';
+}
+
+function buildingWPS(b, count) {
+  if (!count) return 0;
+  let w = b.baseWps * count;
+  UPGRADES.forEach(u => { if (u.effect === 'global' && state.upgrades[u.id]) w *= u.value; });
+  CHARACTERS.forEach(c => { if (c.effect === 'global' && state.characters[c.id]) w *= c.value; });
+  ADVISORS.forEach(a => { if (a.effect === 'wps') w *= (1 + a.value * (state.advisors[a.id] || 0)); });
+  w *= activeEffects.wpsMult * activeEffects.globalMult * activeEffects.stormMult * (1 + state.influence * 0.1);
+  return w;
+}
+function totalWPS() { return BUILDINGS.reduce((s, b) => s + buildingWPS(b, state.buildings[b.id]), 0); }
+
+function getClickPower() {
+  let p = 1;
+  UPGRADES.forEach(u => { if (u.effect === 'click' && state.upgrades[u.id]) p *= u.value; });
+  CHARACTERS.forEach(c => { if (c.effect === 'click' && state.characters[c.id]) p *= c.value; });
+  ADVISORS.forEach(a => { if (a.effect === 'click') p *= (1 + a.value * (state.advisors[a.id] || 0)); });
+  p *= activeEffects.clickMult * activeEffects.globalMult * activeEffects.stormMult * (1 + state.influence * 0.1);
+  return p;
+}
+
+function getCritChance() {
+  let c = 0;
+  UPGRADES.forEach(u => { if (u.effect === 'crit' && state.upgrades[u.id]) c += u.value; });
+  ADVISORS.forEach(a => { if (a.effect === 'crit') c += a.value * (state.advisors[a.id] || 0); });
+  c += activeEffects.critBoost;
+  return Math.min(0.9, c);
+}
+
+function buildingCost(b, count) { return Math.floor(b.baseCost * Math.pow(1.15, count)); }
+function totalCost(b, count, qty) { let t = 0; for (let i = 0; i < qty; i++) t += buildingCost(b, count + i); return t; }
+function prestigeGain() { return Math.floor(Math.sqrt(state.runWS / 50000)); }
+function currentRank() { let r = RANKS[0]; for (const x of RANKS) if (state.influence >= x.min) r = x; return r; }
+function nextRank() { const i = RANKS.indexOf(currentRank()); return RANKS[i + 1] || null; }
+
+function showToast(title, desc, type = '') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = `<div class="toast-title">${title}</div><div class="toast-desc">${desc}</div>`;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+  while (c.children.length > 3) c.removeChild(c.firstChild);
+}
+
+function spawnFloater(x, y, text, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'floater ' + cls;
+  el.textContent = text;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+function spawnParticles(x, y, color = 'var(--accent)') {
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const a = Math.random() * Math.PI * 2, d = 35 + Math.random() * 55;
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    p.style.background = color;
+    p.style.boxShadow = `0 0 10px ${color}`;
+    p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+    p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 750);
+  }
+}
+
+function renderBellScene() {
+  const slot = document.getElementById('bell-scene-slot');
+  if (!slot.dataset.done) {
+    slot.src = getImageUrl('machine', 99, { variant: 'sphere' });
+    slot.dataset.done = '1';
+  }
+}
+
+function renderBuildings() {
+  const grid = document.getElementById('buildings-grid');
+  grid.innerHTML = BUILDINGS.map(b => {
+    const count = state.buildings[b.id];
+    const wps = buildingWPS(b, count);
+    const c1 = buildingCost(b, count), c10 = totalCost(b, count, 10);
+    const can1 = state.ws >= c1, can10 = state.ws >= c10;
+    return `
+      <div class="card ${can1 ? 'affordable' : ''}">
+        <div class="card-media">
+          <img src="${getImageUrl(b.scene[0], b.scene[1], b.scene[2])}" alt="${b.name}" loading="lazy">
+          <span class="media-tag">${b.tag}</span>
+          <span class="media-count">×${count}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title">${b.name}</div>
+          <div class="card-wps">${fmt(wps)} в секунду <span>(${fmt(buildingWPS(b,1))}/шт)</span></div>
+          <div class="card-desc">${b.desc}</div>
+          <div class="card-actions">
+            <button class="buy-btn" data-id="${b.id}" data-qty="1" ${can1 ? '' : 'disabled'}>
+              <span class="price">${fmt(c1)} варпа</span><span>Купить ×1</span>
+            </button>
+            <button class="buy-btn" data-id="${b.id}" data-qty="10" ${can10 ? '' : 'disabled'}>
+              <span class="price">${fmt(c10)} варпа</span><span>Купить ×10</span>
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.buy-btn').forEach(btn => btn.addEventListener('click', () => {
+    const b = BUILDINGS.find(x => x.id === btn.dataset.id);
+    const qty = parseInt(btn.dataset.qty);
+    const cost = totalCost(b, state.buildings[b.id], qty);
+    if (state.ws >= cost) {
+      state.ws -= cost; state.buildings[b.id] += qty; state.sessionBuildings += qty;
+      save(); renderBuildings(); updateHUD(); checkAchievements(); checkQuests();
+      showToast(`${b.name} ×${qty}`, `В строю: ${state.buildings[b.id]}. Да-да!`);
+    }
+  }));
+}
+
+function renderUpgrades() {
+  const grid = document.getElementById('upgrades-grid');
+  const avail = UPGRADES.filter(u => !state.upgrades[u.id]);
+  if (!avail.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-muted)">Все технологии изучены. Икит урчит от гордости.</div>`;
+    return;
+  }
+  grid.innerHTML = avail.map(u => {
+    const can = state.ws >= u.cost;
+    return `
+      <div class="upgrade-card ${can ? '' : 'disabled'}" data-id="${u.id}">
+        <div class="card-media">
+          <img src="${getImageUrl(u.scene[0], u.scene[1], u.scene[2])}" alt="${u.name}" loading="lazy">
+          <span class="media-tag">Технология</span>
+        </div>
+        <div class="upgrade-body">
+          <div>
+            <div class="upgrade-name">${u.name}</div>
+            <div class="upgrade-desc">${u.desc}</div>
+          </div>
+          <div class="upgrade-cost">${fmt(u.cost)}</div>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.upgrade-card').forEach(card => card.addEventListener('click', () => {
+    if (card.classList.contains('disabled')) return;
+    const u = UPGRADES.find(x => x.id === card.dataset.id);
+    if (state.ws >= u.cost) {
+      state.ws -= u.cost; state.upgrades[u.id] = true;
+      save(); renderUpgrades(); updateHUD(); checkAchievements();
+      showToast(u.name, 'Технология активирована. Да-да!', 'gold');
+    }
+  }));
+}
+
+function checkCharacters() {
+  CHARACTERS.forEach(c => {
+    if (state.characters[c.id]) return;
+    const val = c.unlock === 'lifetimeClicks' ? state.lifetimeClicks : c.unlock === 'lifetimeWS' ? state.lifetimeWS : state.prestiges;
+    if (val >= c.threshold) {
+      state.characters[c.id] = true;
+      showToast(`Открыт: ${c.name}`, c.desc, 'gold');
+      renderCharacters();
+    }
+  });
+}
+
+function renderCharacters() {
+  const grid = document.getElementById('characters-grid');
+  grid.innerHTML = CHARACTERS.map(c => {
+    const ok = state.characters[c.id];
+    const cur = c.unlock === 'lifetimeClicks' ? state.lifetimeClicks : c.unlock === 'lifetimeWS' ? state.lifetimeWS : state.prestiges;
+    const st = ok ? 'Активен' : `Прогресс: ${fmt(Math.min(cur, c.threshold))} / ${fmt(c.threshold)}`;
+    return `
+      <div class="char-card ${ok ? 'unlocked' : 'locked'}">
+        <div class="card-media">
+          <img src="${getImageUrl(c.scene[0], c.scene[1], c.scene[2])}" alt="${c.name}" loading="lazy">
+          <span class="media-tag">${ok ? c.desc : 'Заблокирован'}</span>
+        </div>
+        <div class="card-body">
+          <div class="char-status">${st}</div>
+          <div class="card-title">${ok ? c.name : 'Неизвестный кланлид'}</div>
+          <div class="card-desc">«${ok ? c.flavor : 'Продолжайте добычу варпкамня, да-да!'}»</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderRituals() {
+  const grid = document.getElementById('rituals-grid');
+  grid.innerHTML = RITUALS.map(r => {
+    const can = state.ws >= r.cost;
+    return `
+      <div class="ritual-card">
+        <div class="card-media" style="height:120px; aspect-ratio:auto;">
+          <img src="${getImageUrl('ritual', r.id.charCodeAt(0))}" alt="${r.name}" loading="lazy" style="height:100%; object-fit:cover; opacity:0.7;">
+        </div>
+        <div style="padding:16px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="ritual-icon">${r.icon}</span>
+            <span class="ritual-cost">${fmt(r.cost)} варпа</span>
+          </div>
+          <div class="ritual-name">${r.name}</div>
+          <div class="ritual-desc">${r.desc}</div>
+          <button class="ritual-btn" data-id="${r.id}" ${can ? '' : 'disabled'}>Совершить ритуал</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.ritual-btn').forEach(btn => btn.addEventListener('click', () => {
+    const r = RITUALS.find(x => x.id === btn.dataset.id);
+    if (state.ws < r.cost) return;
+    state.ws -= r.cost;
+    performRitual(r);
+    save(); updateHUD();
+  }));
+}
+
+function performRitual(r) {
+  if (r.effect === 'clickMult') {
+    activeEffects.clickMult = r.value;
+    setTimeout(() => { activeEffects.clickMult = 1; showToast('Ритуал окончен', 'Ярость утихла', 'warn'); }, r.duration * 1000);
+    showToast(r.name, `Сила клика ×${r.value} на ${r.duration}с!`, 'warn');
+  } else if (r.effect === 'wpsMult') {
+    activeEffects.wpsMult = r.value;
+    setTimeout(() => { activeEffects.wpsMult = 1; showToast('Ритуал окончен', 'Поток иссяк', 'warn'); }, r.duration * 1000);
+    showToast(r.name, `Пассив ×${r.value} на ${r.duration}с!`, 'warn');
+  } else if (r.effect === 'critBoost') {
+    activeEffects.critBoost = r.value;
+    setTimeout(() => { activeEffects.critBoost = 0; showToast('Ритуал окончен', 'Удача отвернулась', 'warn'); }, r.duration * 1000);
+    showToast(r.name, `Крит +${r.value*100}% на ${r.duration}с!`, 'warn');
+  } else if (r.effect === 'globalMult') {
+    activeEffects.globalMult = r.value;
+    setTimeout(() => { activeEffects.globalMult = 1; showToast('Ритуал окончен', 'Тень замолчала', 'warn'); }, r.duration * 1000);
+    showToast(r.name, `Всё ×${r.value} на ${r.duration}с!`, 'warn');
+  } else if (r.effect === 'instant') {
+    const lost = state.ws * 0.2;
+    state.ws -= lost;
+    activeEffects.clickMult = 100;
+    setTimeout(() => { activeEffects.clickMult = 1; }, 10000);
+    showToast(r.name, `Потеряно ${fmt(lost)}, но сила ×100!`, 'warn');
+  } else if (r.effect === 'chaos') {
+    const roll = Math.random();
+    if (roll < 0.4) {
+      const gain = state.ws * 2; state.ws += gain;
+      showToast('💥 УДАЧА!', `Варп-хаос дал +${fmt(gain)}!`, 'gold');
+    } else if (roll < 0.7) {
+      activeEffects.wpsMult = 10;
+      setTimeout(() => { activeEffects.wpsMult = 1; }, 30000);
+      showToast('💥 БУМ!', `Пассив ×10 на 30с!`, 'warn');
+    } else {
+      const lost = state.ws * 0.5; state.ws -= lost;
+      showToast('💥 ПРОВАЛ!', `Хаос забрал ${fmt(lost)} варпа...`, 'warn');
+    }
+  }
+}
+
+const RACE_RUNNERS = [
+  { id: 'r1', name: 'Тощий Скрир', emoji: '🐀', odds: 2.0 },
+  { id: 'r2', name: 'Жирный Кланрат', emoji: '🐁', odds: 3.5 },
+  { id: 'r3', name: 'Бешеный Огр', emoji: '👹', odds: 5.0 },
+  { id: 'r4', name: 'Хромой Бегун', emoji: '🦴', odds: 8.0 },
+];
+let raceState = { running: false, progress: {}, winner: null, bet: 0, chosen: null, number: 1 };
+
+function renderRaces() {
+  document.getElementById('race-number').textContent = raceState.number;
+  const track = document.getElementById('race-track');
+  track.innerHTML = RACE_RUNNERS.map(r => `
+    <div class="race-lane ${raceState.winner === r.id ? 'winner' : ''}" data-runner="${r.id}">
+      <div class="race-runner">${r.emoji}</div>
+      <div class="race-name">${r.name}</div>
+      <div class="race-progress"><div class="race-progress-fill" id="prog-${r.id}"></div></div>
+      <div class="race-odds">×${r.odds}</div>
+      <button class="buy-btn" data-choose="${r.id}" style="padding:6px 10px;font-size:11px" ${raceState.running || raceState.winner ? 'disabled' : ''}>
+        ${raceState.chosen === r.id ? '✓ Выбран' : 'Выбрать'}
+      </button>
+    </div>
+  `).join('');
+
+  track.querySelectorAll('[data-choose]').forEach(btn => btn.addEventListener('click', () => {
+    if (raceState.running || raceState.winner) return;
+    raceState.chosen = btn.dataset.choose;
+    renderRaces();
+  }));
+
+  const startBtn = document.getElementById('race-start');
+  startBtn.disabled = raceState.running || !raceState.chosen;
+  startBtn.onclick = startRace;
+}
+
+function startRace() {
+  const bet = parseInt(document.getElementById('race-bet').value) || 100;
+  if (state.ws < bet) { showToast('Мало варпа!', 'Крыса не может поставить то, чего нет.', 'warn'); return; }
+  if (!raceState.chosen) return;
+  state.ws -= bet; raceState.bet = bet; raceState.running = true; raceState.winner = null; raceState.progress = {};
+  RACE_RUNNERS.forEach(r => raceState.progress[r.id] = 0);
+  updateHUD(); renderRaces();
+  document.getElementById('race-result').textContent = '🏁 Крысы побежали!';
+
+  const totalOdds = RACE_RUNNERS.reduce((s, r) => s + 1/r.odds, 0);
+  let roll = Math.random() * totalOdds;
+  let winnerId = RACE_RUNNERS[0].id;
+  for (const r of RACE_RUNNERS) { roll -= 1/r.odds; if (roll <= 0) { winnerId = r.id; break; } }
+
+  let frame = 0;
+  const anim = setInterval(() => {
+    frame++;
+    RACE_RUNNERS.forEach(r => {
+      const isWinner = r.id === winnerId;
+      let speed = isWinner ? 1.05 : (0.5 + Math.random() * 0.7);
+      if (frame > 85 && !isWinner && raceState.progress[r.id] < 95) speed *= 0.9;
+      raceState.progress[r.id] = Math.min(100, raceState.progress[r.id] + speed);
+      const el = document.getElementById('prog-' + r.id);
+      if (el) el.style.width = raceState.progress[r.id] + '%';
+    });
+    if (frame >= 100 || RACE_RUNNERS.every(r => raceState.progress[r.id] >= 100)) {
+      clearInterval(anim); finishRace(winnerId);
+    }
+  }, 50);
+}
+
+function finishRace(winnerId) {
+  raceState.running = false; raceState.winner = winnerId; state.racesPlayed = (state.racesPlayed || 0) + 1;
+  const winner = RACE_RUNNERS.find(r => r.id === winnerId);
+  const result = document.getElementById('race-result');
+  if (raceState.chosen === winnerId) {
+    const win = Math.floor(raceState.bet * winner.odds);
+    state.ws += win;
+    result.innerHTML = `🏆 Победа! <span style="color:var(--accent)">${winner.name}</span> пришёл первым! Выигрыш: <span style="color:var(--gold)">${fmt(win)} варпа</span>`;
+    showToast('Крысиная победа!', `+${fmt(win)} варпа`, 'gold');
+  } else {
+    result.innerHTML = `💀 Проигрыш. Победил <span style="color:var(--warn)">${winner.name}</span>. Ставка потеряна. Да-да...`;
+    showToast('Крысы подвели', `Проигрыш ${fmt(raceState.bet)} варпа`, 'warn');
+  }
+  checkAchievements(); checkQuests(); save(); updateHUD(); renderRaces();
+  setTimeout(() => { raceState.chosen = null; raceState.winner = null; raceState.number++; raceState.progress = {}; renderRaces(); }, 4000);
+}
+
+function renderAdvisors() {
+  const grid = document.getElementById('advisors-grid');
+  grid.innerHTML = ADVISORS.map(a => {
+    const count = state.advisors[a.id] || 0;
+    const cost = Math.floor(a.cost * Math.pow(1.5, count));
+    const can = state.ws >= cost;
+    return `
+      <div class="advisor-card ${count > 0 ? 'hired' : ''}">
+        <div class="card-media">
+          <img src="${getImageUrl('advisor', a.id.charCodeAt(0), { hat: a.hat })}" alt="${a.name}" loading="lazy">
+          <span class="media-tag">${a.role}</span>
+          <span class="media-count">×${count}</span>
+        </div>
+        <div class="advisor-body">
+          <div class="advisor-name">${a.name}</div>
+          <div class="advisor-desc">"${a.flavor}"</div>
+          <div class="advisor-effect">${a.desc}</div>
+          <button class="buy-btn" data-id="${a.id}" ${can ? '' : 'disabled'} style="width:100%">
+            <span class="price">${fmt(cost)} варпа</span><span>Нанять</span>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.buy-btn').forEach(btn => btn.addEventListener('click', () => {
+    const a = ADVISORS.find(x => x.id === btn.dataset.id);
+    const count = state.advisors[a.id] || 0;
+    const cost = Math.floor(a.cost * Math.pow(1.5, count));
+    if (state.ws >= cost) {
+      state.ws -= cost; state.advisors[a.id] = count + 1;
+      save(); renderAdvisors(); updateHUD(); checkAchievements();
+      showToast(`${a.name} нанят`, `Всего советников: ${state.advisors[a.id]}`, 'gold');
+    }
+  }));
+}
+
+function renderQuests() {
+  const list = document.getElementById('quest-list');
+  list.innerHTML = QUESTS.map(q => {
+    const cur = state[q.track] || 0;
+    const done = cur >= q.target;
+    const claimed = state.questsClaimed[q.id];
+    const pct = Math.min(100, (cur / q.target) * 100);
+    return `
+      <div class="quest ${claimed ? 'done' : ''}">
+        <div class="quest-icon">${q.icon}</div>
+        <div class="quest-info">
+          <div class="quest-name">${q.name}</div>
+          <div class="quest-desc">${q.desc} (${Math.min(cur, q.target)}/${q.target})</div>
+          <div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="quest-reward">+${fmt(q.reward)}</div>
+        <button class="quest-claim" data-id="${q.id}" ${done && !claimed ? '' : 'disabled'}>
+          ${claimed ? '✓' : 'Забрать'}
+        </button>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.quest-claim').forEach(btn => btn.addEventListener('click', () => {
+    const q = QUESTS.find(x => x.id === btn.dataset.id);
+    if (state.questsClaimed[q.id]) return;
+    if ((state[q.track] || 0) < q.target) return;
+    state.ws += q.reward; state.questsClaimed[q.id] = true;
+    save(); renderQuests(); updateHUD();
+    showToast('Задание выполнено!', `+${fmt(q.reward)} варпа`, 'gold');
+  }));
+}
+function checkQuests() { renderQuests(); }
+
+function checkAchievements() {
+  let newOne = false;
+  ACHIEVEMENTS.forEach(a => {
+    if (state.achievements[a.id]) return;
+    if (a.check(state)) {
+      state.achievements[a.id] = true; state.ws += a.reward;
+      showToast(`🏆 ${a.name}`, `+${fmt(a.reward)} варпа`, 'gold');
+      newOne = true;
+    }
+  });
+  if (newOne) { renderAchievements(); updateHUD(); save(); }
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievement-grid');
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const earned = state.achievements[a.id];
+    return `
+      <div class="achievement ${earned ? 'earned' : 'locked'}">
+        <div class="ach-icon">${a.icon}</div>
+        <div class="ach-info">
+          <div class="ach-name">${a.name}</div>
+          <div class="ach-desc">${a.desc}</div>
+          <div class="ach-reward">${earned ? '✓ Получено' : `Награда: +${fmt(a.reward)}`}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderCouncil() {
+  const rank = currentRank(), next = nextRank();
+  document.getElementById('rank-display').textContent = rank.name;
+  document.getElementById('total-influence').textContent = state.influence;
+  document.getElementById('run-ws').textContent = fmt(state.runWS);
+  const prog = next ? ((state.influence - rank.min) / (next.min - rank.min)) * 100 : 100;
+  document.getElementById('rank-progress-fill').style.width = Math.min(100, Math.max(0, prog)) + '%';
+
+  const gain = prestigeGain(), btn = document.getElementById('prestige-btn');
+  document.getElementById('prestige-gain').textContent = `+${gain} влияния`;
+  btn.disabled = gain < 1;
+  btn.textContent = gain < 1 ? `Нужно ещё ${fmt(Math.max(0, 50000 - state.runWS))} варпа` : `Восстать в Совете (+${gain})`;
+
+  document.getElementById('rank-list').innerHTML = RANKS.map(r => {
+    const cur = r.name === rank.name;
+    const done = state.influence >= r.min && !cur;
+    return `<div class="rank-item ${cur ? 'current' : ''} ${done ? 'done' : ''}"><span>${r.name}</span><span>${r.min} влияния</span></div>`;
+  }).join('');
+}
+
+function updateHUD() {
+  document.getElementById('ws-val').textContent = fmt(state.ws);
+  document.getElementById('wps-val').textContent = fmt(totalWPS());
+  document.getElementById('hero-wps').textContent = fmt(totalWPS()) + '/с';
+  const cp = getClickPower();
+  document.getElementById('click-power').textContent = fmt(cp);
+  document.getElementById('bell-bonus').textContent = fmt(cp);
+  document.getElementById('total-clicks').textContent = state.lifetimeClicks;
+  document.getElementById('crit-chance').textContent = Math.round(getCritChance() * 100) + '%';
+  document.getElementById('stat-influence').style.display = state.influence > 0 ? '' : 'none';
+  document.getElementById('inf-val').textContent = state.influence;
+  document.getElementById('stat-artifacts').style.display = state.artifacts > 0 ? '' : 'none';
+  document.getElementById('art-val').textContent = state.artifacts;
+
+  const stormActive = Date.now() < activeEffects.stormEnd;
+  document.getElementById('stat-storm').style.display = stormActive ? '' : 'none';
+
+  const uAvail = UPGRADES.filter(u => !state.upgrades[u.id] && state.ws >= u.cost).length;
+  const ub = document.getElementById('badge-upgrades');
+  ub.style.display = uAvail ? '' : 'none'; ub.textContent = uAvail;
+
+  const bAvail = BUILDINGS.filter(b => state.ws >= buildingCost(b, state.buildings[b.id])).length;
+  const bb = document.getElementById('badge-buildings');
+  bb.style.display = bAvail ? '' : 'none'; bb.textContent = bAvail;
+}
+
+function handleBellClick(e) {
+  const x = e.clientX || window.innerWidth / 2;
+  const y = e.clientY || window.innerHeight / 2;
+  let p = getClickPower();
+  let isCrit = false;
+
+  if (Math.random() < getCritChance()) {
+    p *= 5; isCrit = true;
+    state.totalCrits = (state.totalCrits || 0) + 1;
+    state.sessionCrits = (state.sessionCrits || 0) + 1;
+  }
+
+  let artChance = 0.005;
+  ADVISORS.forEach(a => { if (a.effect === 'gold') artChance += a.value * 0.01 * (state.advisors[a.id] || 0); });
+  if (Math.random() < artChance) {
+    state.artifacts++; state.sessionArtifacts = (state.sessionArtifacts || 0) + 1;
+    spawnFloater(x + 40, y - 30, '+1 🔮', 'artifact');
+    showToast('🔮 Артефакт найден!', `Всего: ${state.artifacts}. Редкая находка!`, 'purple');
+    checkAchievements(); checkQuests();
+  }
+
+  state.ws += p; state.runWS += p; state.lifetimeWS += p; state.sessionWS = (state.sessionWS || 0) + p;
+  state.clicks++; state.lifetimeClicks++; state.sessionClicks = (state.sessionClicks || 0) + 1;
+
+  spawnFloater(x, y - 12, (isCrit ? '💥 КРИТ! +' : '+') + fmt(p), isCrit ? 'crit' : '');
+  spawnParticles(x, y, isCrit ? 'var(--gold)' : 'var(--accent)');
+
+  if (Math.random() < 0.05) {
+    const q = SKAVEN_QUOTES[Math.floor(Math.random() * SKAVEN_QUOTES.length)];
+    showToast('🐀 ' + q, '', '');
+  }
+
+  updateHUD(); checkCharacters(); checkAchievements(); checkQuests();
+}
+
+function doPrestige() {
+  const gain = prestigeGain();
+  if (gain < 1) return;
+  let infBonus = 0;
+  ADVISORS.forEach(a => { if (a.effect === 'inf') infBonus += a.value * (state.advisors[a.id] || 0); });
+  const totalGain = Math.floor(gain * (1 + infBonus));
+  if (!confirm(`Восстать в Совете Тринадцати?\nПолучишь +${totalGain} влияния. Сбросятся постройки, улучшения и варп текущего забега. Герои, артефакты и трофеи останутся.`)) return;
+  state.influence += totalGain; state.prestiges++;
+  state.ws = 0; state.runWS = 0; state.clicks = 0;
+  state.sessionClicks = 0; state.sessionBuildings = 0; state.sessionWS = 0; state.sessionCrits = 0; state.sessionArtifacts = 0;
+  state.questsClaimed = {};
+  BUILDINGS.forEach(b => state.buildings[b.id] = 0);
+  UPGRADES.forEach(u => state.upgrades[u.id] = false);
+  checkCharacters(); save();
+  renderBuildings(); renderUpgrades(); renderCouncil(); renderQuests(); updateHUD();
+  showToast('Восстание в Совете', `Получено +${totalGain} влияния. Да-да!`, 'gold');
+}
+
+function hardReset() {
+  if (!confirm('Полностью сбросить весь прогресс, включая Совет, героев и трофеи?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  location.reload();
+}
+
+function save() {
+  state.lastSave = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    state = { ...state, ...p };
+    BUILDINGS.forEach(b => { if (typeof state.buildings[b.id] !== 'number') state.buildings[b.id] = 0; });
+    UPGRADES.forEach(u => { if (typeof state.upgrades[u.id] !== 'boolean') state.upgrades[u.id] = false; });
+    CHARACTERS.forEach(c => { if (typeof state.characters[c.id] !== 'boolean') state.characters[c.id] = false; });
+    ADVISORS.forEach(a => { if (typeof state.advisors[a.id] !== 'number') state.advisors[a.id] = 0; });
+    ACHIEVEMENTS.forEach(a => { if (typeof state.achievements[a.id] !== 'boolean') state.achievements[a.id] = false; });
+    const elapsed = (Date.now() - (state.lastSave || Date.now())) / 1000;
+    if (elapsed > 30 && elapsed < 86400) {
+      const off = totalWPS() * elapsed * 0.5;
+      if (off > 0) {
+        state.ws += off; state.runWS += off; state.lifetimeWS += off;
+        setTimeout(() => showToast('Офлайн-выработка', `Начислено ${fmt(off)} варпа. Крысы не спали!`, 'gold'), 500);
+      }
+    }
+  } catch(e) {}
+}
+
+function spawnGoldenStone() {
+  if (document.querySelector('.golden-stone')) return;
+  const stone = document.createElement('div');
+  stone.className = 'golden-stone';
+  stone.style.left = (50 + Math.random() * (window.innerWidth - 150)) + 'px';
+  stone.style.top = (100 + Math.random() * (window.innerHeight - 250)) + 'px';
+  stone.innerHTML = `<svg viewBox="0 0 70 70" width="70" height="70">
+    <polygon points="35,5 60,25 55,55 15,55 10,25" fill="url(#goldGlow)" stroke="#f0b400" stroke-width="2"/>
+    <polygon points="35,15 50,28 47,48 23,48 20,28" fill="#fff7c2" opacity="0.6"/>
+    <text x="35" y="40" text-anchor="middle" fill="#f0b400" font-size="14" font-weight="bold" font-family="Manrope">$</text>
+  </svg>`;
+  stone.addEventListener('click', () => {
+    const bonus = Math.max(100, totalWPS() * 60 + getClickPower() * 50);
+    state.ws += bonus; state.runWS += bonus; state.lifetimeWS += bonus;
+    spawnFloater(parseFloat(stone.style.left) + 35, parseFloat(stone.style.top) + 35, '+' + fmt(bonus) + ' 💰', 'crit');
+    spawnParticles(parseFloat(stone.style.left) + 35, parseFloat(stone.style.top) + 35, 'var(--gold)');
+    showToast('💰 Золотой варпкамень!', `+${fmt(bonus)} варпа! Да-да!`, 'gold');
+    stone.remove(); updateHUD(); save();
+  });
+  document.body.appendChild(stone);
+  setTimeout(() => stone.remove(), 8000);
+}
+
+function triggerWarpStorm() {
+  activeEffects.stormMult = 2; activeEffects.stormEnd = Date.now() + 30000; state.stormsSurvived = (state.stormsSurvived || 0) + 1;
+  const overlay = document.createElement('div');
+  overlay.className = 'storm-overlay'; overlay.id = 'storm-overlay';
+  document.body.appendChild(overlay);
+  showToast('⚡ ВАРП-ШТОРМ!', 'Всё ×2 на 30 секунд!', 'warn');
+  checkAchievements();
+  setTimeout(() => {
+    activeEffects.stormMult = 1;
+    const ov = document.getElementById('storm-overlay');
+    if (ov) ov.remove();
+    showToast('Шторм утих', 'Мощь вернулась в норму');
+    updateHUD();
+  }, 30000);
+  updateHUD();
+}
+
+const MUTATIONS = [
+  { icon: '🧬', text: 'Мутация: Когти-лезвия! Крит ×2 на 20с', effect: () => { activeEffects.critBoost += 0.2; setTimeout(() => activeEffects.critBoost = Math.max(0, activeEffects.critBoost - 0.2), 20000); }},
+  { icon: '🦠', text: 'Мутация: Ускоренный мета! Пассив ×2 на 30с', effect: () => { const prev = activeEffects.wpsMult; activeEffects.wpsMult *= 2; setTimeout(() => activeEffects.wpsMult = prev, 30000); }},
+  { icon: '👁️', text: 'Мутация: Третий глаз! +100% к клику на 15с', effect: () => { const prev = activeEffects.clickMult; activeEffects.clickMult *= 2; setTimeout(() => activeEffects.clickMult = prev, 15000); }},
+  { icon: '💀', text: 'Мутация провалена! -10% варпа...', effect: () => { state.ws *= 0.9; }},
+];
+
+function triggerMutation() {
+  const m = MUTATIONS[Math.floor(Math.random() * MUTATIONS.length)];
+  const banner = document.createElement('div');
+  banner.className = 'mutation-banner';
+  banner.innerHTML = `<div class="mut-icon">${m.icon}</div><div class="mut-text">${m.text}</div>`;
+  document.body.appendChild(banner);
+  m.effect();
+  setTimeout(() => banner.remove(), 6000);
+  updateHUD();
+}
+
+function scheduleRandomEvents() {
+  setInterval(() => {
+    let chance = 0.5;
+    ADVISORS.forEach(a => { if (a.effect === 'gold') chance += a.value * (state.advisors[a.id] || 0); });
+    if (Math.random() < chance) spawnGoldenStone();
+  }, 60000 + Math.random() * 120000);
+
+  setInterval(() => { if (Math.random() < 0.4) triggerWarpStorm(); }, 180000 + Math.random() * 300000);
+  setInterval(() => {
+    let chance = 0.3;
+    ADVISORS.forEach(a => { if (a.effect === 'event') chance += a.value * (state.advisors[a.id] || 0); });
+    if (Math.random() < chance) triggerMutation();
+  }, 120000 + Math.random() * 180000);
+
+  setTimeout(spawnGoldenStone, 30000);
+}
+
+let lastTick = performance.now();
+function gameLoop(now) {
+  const dt = Math.min((now - lastTick) / 1000, 1);
+  lastTick = now;
+  const wps = totalWPS();
+  if (wps > 0) {
+    const gain = wps * dt;
+    state.ws += gain; state.runWS += gain; state.lifetimeWS += gain;
+    state.sessionWS = (state.sessionWS || 0) + gain;
+  }
+  updateHUD();
+  requestAnimationFrame(gameLoop);
+}
+
+document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  const id = tab.dataset.tab;
+  if (id === 'buildings') renderBuildings();
+  if (id === 'upgrades') renderUpgrades();
+  if (id === 'clan') renderCharacters();
+  if (id === 'rituals') renderRituals();
+  if (id === 'races') renderRaces();
+  if (id === 'advisors') renderAdvisors();
+  if (id === 'quests') renderQuests();
+  if (id === 'achievements') renderAchievements();
+  if (id === 'council') renderCouncil();
+}));
+
+function init() {
+  load();
+  renderBellScene();
+  renderBuildings();
+  renderUpgrades();
+  renderCharacters();
+  renderRituals();
+  renderRaces();
+  renderAdvisors();
+  renderQuests();
+  renderAchievements();
+  renderCouncil();
+  updateHUD();
+
+  document.getElementById('bell').addEventListener('click', handleBellClick);
+  document.getElementById('prestige-btn').addEventListener('click', doPrestige);
+  document.getElementById('reset-btn').addEventListener('click', hardReset);
+  document.getElementById('stat-ws').addEventListener('click', () => { save(); showToast('Сохранено', 'Прогресс записан. Да-да!'); });
+
+  setInterval(save, 20000);
+  window.addEventListener('beforeunload', save);
+  requestAnimationFrame(gameLoop);
+  scheduleRandomEvents();
+
+  setTimeout(() => showToast('🐀 Добро пожаловать в Скрир!', 'Кликай по реактору и добывай варпкамень!', ''), 500);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
